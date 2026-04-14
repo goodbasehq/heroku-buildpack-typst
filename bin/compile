@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+BUILD_DIR=$1
+CACHE_DIR=$2
+
+TYPST_VERSION="0.14.2"
+TYPST_URL="https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz"
+
+VENDOR_DIR="${BUILD_DIR}/vendor/typst"
+CACHE_FILE="${CACHE_DIR}/typst-${TYPST_VERSION}.tar.xz"
+
+echo "-----> Installing Typst v${TYPST_VERSION}"
+
+mkdir -p "${VENDOR_DIR}/bin"
+mkdir -p "${CACHE_DIR}"
+
+if [ -f "${CACHE_FILE}" ]; then
+  echo "       Using cached download"
+else
+  echo "       Downloading from GitHub releases..."
+  curl -sL "${TYPST_URL}" -o "${CACHE_FILE}"
+fi
+
+echo "       Extracting..."
+tar -xJf "${CACHE_FILE}" --strip-components=1 -C "${VENDOR_DIR}"
+
+chmod +x "${VENDOR_DIR}/typst"
+mv "${VENDOR_DIR}/typst" "${VENDOR_DIR}/bin/typst"
+
+# Make typst available at runtime via .profile.d
+mkdir -p "${BUILD_DIR}/.profile.d"
+cat > "${BUILD_DIR}/.profile.d/typst.sh" <<'PROFILE'
+export PATH="${HOME}/vendor/typst/bin:${PATH}"
+PROFILE
+
+echo "       Done. Typst v${TYPST_VERSION} installed to vendor/typst/bin/"
