@@ -14,7 +14,7 @@ A Heroku buildpack that installs the [Typst](https://typst.app/) binary for PDF 
 Add the buildpack to your Heroku app:
 
 ```bash
-heroku buildpacks:add https://github.com/oxfordtogether/heroku-buildpack-typst.git -a your-app-name
+heroku buildpacks:add https://github.com/goodbasehq/heroku-buildpack-typst.git -a your-app-name
 ```
 
 This can be stacked alongside other buildpacks (e.g. Ruby, Python, Node). To verify it was added:
